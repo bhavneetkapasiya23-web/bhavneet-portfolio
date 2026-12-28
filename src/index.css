@@ -1,87 +1,73 @@
 @import "tailwindcss";
 
 @theme {
-  --font-serif: "Instrument Serif", Georgia, serif;
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --color-cream: #F6F3EE;
-  --color-surface: #FBF9F6;
-  --color-hairline: #E5E0D8;
-  --color-ink: #1F1E1C;
-  --color-ink-muted: #6B6760;
-  --color-slate-accent: #4F5D75;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --color-canvas: #F4F1EA;
+  --color-ink: #1C1B19;
+  --color-muted: #77736C;
+  --color-border-thin: #E4E0D8;
+  --color-placeholder: #DDD9D0;
 }
 
 @layer base {
   html {
-    background-color: #F6F3EE;
-    color: #1F1E1C;
-    scroll-behavior: smooth;
-    scroll-padding-top: 96px;
+    background-color: #F4F1EA;
+    color: #1C1B19;
+    font-family: var(--font-sans);
+    overflow-x: clip;
   }
 
   body {
+    background-color: #F4F1EA;
+    color: #1C1B19;
     font-family: var(--font-sans);
-    font-size: 17px;
     line-height: 1.65;
-    color: #1F1E1C;
-    background-color: #F6F3EE;
-    overflow-x: hidden;
+    overflow-x: clip;
+    min-height: 100vh;
   }
 
-  h1, h2, h3 {
+  h1,
+  h2,
+  h3 {
     text-wrap: balance;
   }
 
   :focus-visible {
-    outline: 2px solid #4F5D75;
-    outline-offset: 2px;
+    outline: 2px solid #1C1B19;
+    outline-offset: 3px;
+    border-radius: 2px;
   }
 }
 
-.font-serif-display {
-  font-family: var(--font-serif);
+/* Smooth Lenis integration defaults */
+html.lenis,
+html.lenis body {
+  height: auto;
 }
 
-/* Soft, static scroll reveal — compositor properties only */
-.reveal {
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 500ms cubic-bezier(0.22, 1, 0.36, 1), transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
 }
 
-.reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0);
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-}
-
-/* Subtle warm scrollbar */
+/* Minimal scrollbar matching #F4F1EA canvas */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #F6F3EE;
+  background: #F4F1EA;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #D6CFC4;
-  border-radius: 9999px;
+  background: #D4CFC5;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #B9B1A5;
+  background: #B8B2A6;
 }

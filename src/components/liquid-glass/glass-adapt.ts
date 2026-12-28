@@ -1,13 +1,3 @@
-// How a frosted or clear face answers what lies behind it, so what sits on it stays readable.
-// Ported from moerat's Liquid Glass (https://github.com/unzoid/liquid-glass, `core/adapt.ts` and
-// `measure.frag.glsl` at 918891d, MIT: the notice is in glass-surface.tsx), its numbers as they
-// stand. A reading of the page goes in; the face, a little changed, comes out:
-//
-// - `frosted` over text draws its tone towards the label's opposite and casts a deeper shadow;
-//   over flat light it casts a fainter one.
-// - `clear` has no tone of its own. Over bright content it takes a dark layer (up to 35%, more over
-//   text) under light labels; over a flat light page the labels are dark and it needs none.
-
 import type { GlassFace } from './engine'
 
 /** What lies behind the glass, 0–1 each: its mean light, how much that varies, the bright share, and how much fine detail there is (text). */
@@ -49,6 +39,7 @@ export function readLevels(picture: HTMLCanvasElement, box: { x: number; y: numb
   try {
     data = reader.getImageData(0, 0, w, h).data
   } catch {
+    reader = undefined
     return null // (An image from another site: the page may draw it, not read it.)
   }
   const at = (x: number, y: number) => {

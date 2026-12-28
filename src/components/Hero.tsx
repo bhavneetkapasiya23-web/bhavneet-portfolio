@@ -1,93 +1,159 @@
-import React from 'react';
-import { ArrowDownRight } from 'lucide-react';
-import { GlassBadge, GlassButton } from '@/components/liquid-glass';
-import { personalInfo } from '@/data/portfolioData';
+import { useRef } from 'react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { motion, useScroll, useTransform } from 'motion/react';
+import { GlassButton } from '@/components/liquid-glass';
+import { ProfilePhoto } from '@/components/ProfilePhoto';
+import { profile } from '@/data';
 
-export const Hero: React.FC = () => {
-  const scrollTo = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+interface HeroProps {
+  onNavigate: (id: string) => void;
+}
+
+const fadeUpVariants = {
+  hidden: { opacity: 0, y: 18 },
+  visible: (delay: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.55,
+      delay,
+      ease: [0.22, 1, 0.36, 1] as const,
+    },
+  }),
+};
+
+export function Hero({ onNavigate }: HeroProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  });
+  const backgroundWordY = useTransform(scrollYProgress, [0, 1], [0, 72]);
+
+  const handleLinkClick = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    event.preventDefault();
+    onNavigate(id);
   };
 
   return (
     <section
-      id="home"
-      className="relative pt-28 pb-16 sm:pt-36 sm:pb-24 md:pt-40 md:pb-[120px] px-4 sm:px-6 overflow-x-clip"
+      id="top"
+      ref={sectionRef}
+      className="relative flex min-h-[calc(100vh-72px)] w-full items-center overflow-x-clip py-14 sm:py-20"
     >
-      <div className="mx-auto max-w-[1100px]">
-        <div className="grid grid-cols-1 md:grid-cols-12 items-center gap-10 md:gap-12">
-          {/* Editorial Intro */}
-          <div className="md:col-span-7 space-y-6">
-            <div className="inline-flex">
-              <GlassBadge
-                speed={0.14}
-                tint={0.86}
-                dotColor="#E5E0D8"
-                className="h-7 w-[276px] sm:w-[292px] bg-[#4F5D75] text-white text-[11px] font-medium tracking-[0.01em]"
-              >
-                Open to Software Engineer & AI Roles
-              </GlassBadge>
-            </div>
+      {/* Massive very faint background role word with subtle scroll parallax */}
+      <motion.div
+        aria-hidden="true"
+        style={{ y: backgroundWordY }}
+        className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 flex justify-center select-none overflow-hidden"
+      >
+        <span className="font-sans text-[clamp(4.5rem,17.5vw,16.5rem)] font-extrabold leading-none tracking-[-0.045em] text-[#1C1B19]/[0.045] whitespace-nowrap">
+          {profile.heroBackgroundWord}
+        </span>
+      </motion.div>
 
-            <div className="space-y-4">
-              <h1 className="font-serif-display text-[clamp(3.25rem,7.2vw,5.25rem)] leading-[1.02] tracking-[-0.02em] text-[#1F1E1C] font-normal">
-                {personalInfo.fullName}
-              </h1>
-              <p className="text-[18px] sm:text-[19px] font-medium text-[#4F5D75] tracking-[-0.01em] leading-snug">
-                Full-Stack Developer &amp; AI-Integrated Web Engineer
-              </p>
-            </div>
+      <div className="relative z-10 mx-auto flex w-full max-w-[975px] flex-col-reverse items-start justify-between gap-12 px-5 sm:px-6 md:flex-row md:items-center md:gap-10">
+        {/* Left: Copy */}
+        <div className="w-full max-w-[560px]">
+          <motion.p
+            custom={0.05}
+            initial="hidden"
+            animate="visible"
+            variants={fadeUpVariants}
+            className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-[#77736C]"
+          >
+            {profile.roleLabel}
+          </motion.p>
 
-            <p className="max-w-[54ch] text-[17px] leading-[1.65] text-[#6B6760]">
-              Computer Science undergraduate specializing in Artificial Intelligence,
-              building reliable full-stack applications, real-time interfaces, and
-              practical LLM workflows from database schema to deployment.
-            </p>
+          <motion.h1
+            custom={0.14}
+            initial="hidden"
+            animate="visible"
+            variants={fadeUpVariants}
+            className="mt-4 text-[clamp(2.65rem,6vw,4.35rem)] font-bold leading-[1.03] tracking-[-0.04em] text-[#1C1B19]"
+          >
+            {profile.fullName}
+          </motion.h1>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <GlassButton
-                size="lg"
-                material="tinted"
-                onClick={() => scrollTo('projects')}
-                icon={<ArrowDownRight />}
-                className="bg-[#4F5D75] text-white hover:bg-[#435066] text-[15px] font-medium px-6"
-              >
-                View Projects
-              </GlassButton>
+          <motion.p
+            custom={0.23}
+            initial="hidden"
+            animate="visible"
+            variants={fadeUpVariants}
+            className="mt-5 text-[18px] sm:text-[19px] font-normal leading-[1.5] text-[#77736C]"
+          >
+            {profile.tagline}
+          </motion.p>
 
-              <GlassButton
-                size="lg"
-                onClick={() => scrollTo('contact')}
-                className="text-[#1F1E1C] text-[15px] font-medium px-6 border-[#E5E0D8]"
-              >
-                Hire Me
-              </GlassButton>
-            </div>
-          </div>
+          <motion.div
+            custom={0.32}
+            initial="hidden"
+            animate="visible"
+            variants={fadeUpVariants}
+            className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[11.5px] tracking-[0.02em] text-[#77736C]"
+          >
+            {profile.heroSkills.map((skill, index) => (
+              <span key={skill} className="inline-flex items-center gap-3">
+                <span>{skill}</span>
+                {index < profile.heroSkills.length - 1 && (
+                  <span aria-hidden="true" className="text-[#CFCAC0]">
+                    ·
+                  </span>
+                )}
+              </span>
+            ))}
+          </motion.div>
 
-          {/* Portrait in a clean, simple rounded frame */}
-          <div className="md:col-span-5 flex justify-start md:justify-end">
-            <div className="relative w-full max-w-[340px] sm:max-w-[360px]">
-              <div className="overflow-hidden rounded-[28px] border border-[#E5E0D8] bg-[#FBF9F6] p-2 shadow-[0_20px_50px_rgba(31,30,28,0.06)]">
-                <div className="aspect-[4/5] w-full overflow-hidden rounded-[20px] bg-[#EDE8E0]">
-                  <img
-                    src={personalInfo.avatar}
-                    alt={`${personalInfo.fullName} portrait`}
-                    className="h-full w-full object-cover object-top"
-                    loading="eager"
-                    decoding="async"
-                  />
-                </div>
-              </div>
-              <p className="mt-3 text-[13px] text-[#6B6760] md:text-right">
-                {personalInfo.location}
-              </p>
-            </div>
-          </div>
+          <motion.div
+            custom={0.41}
+            initial="hidden"
+            animate="visible"
+            variants={fadeUpVariants}
+            className="mt-9 flex flex-wrap items-center gap-3.5"
+          >
+            <GlassButton
+              asChild
+              material="tinted"
+              size="md"
+              className="bg-neutral-900 text-white"
+              icon={<ArrowDown size={15} strokeWidth={2} aria-hidden="true" />}
+            >
+              <a href="#work" onClick={(e) => handleLinkClick(e, 'work')}>
+                View my work
+              </a>
+            </GlassButton>
+
+            <GlassButton
+              asChild
+              size="md"
+              className="border-[#E4E0D8] text-[#1C1B19]"
+              icon={<ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" />}
+            >
+              <a href="#contact" onClick={(e) => handleLinkClick(e, 'contact')}>
+                Get in touch
+              </a>
+            </GlassButton>
+          </motion.div>
         </div>
+
+        {/* Right: Backgroundless grayscale portrait lifted slightly higher */}
+        <motion.div
+          custom={0.18}
+          initial="hidden"
+          animate="visible"
+          variants={fadeUpVariants}
+          className="shrink-0 self-start md:self-center md:-mt-10"
+        >
+          <ProfilePhoto
+            src={profile.profileImage}
+            alt={profile.profileAlt}
+            initials={profile.initials}
+            priority
+            className="h-[285px] w-[250px] sm:h-[335px] sm:w-[295px] md:h-[380px] md:w-[335px] rounded-b-full"
+            initialsClassName="text-4xl font-semibold tracking-tight"
+          />
+        </motion.div>
       </div>
     </section>
   );
-};
+}
