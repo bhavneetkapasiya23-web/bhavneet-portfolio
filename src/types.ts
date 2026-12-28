@@ -8,7 +8,7 @@ export interface Project {
   longDescription: string;
   highlights: string[];
   techStack: string[];
-  image: string;
+  image?: string;
   githubUrl?: string;
   liveDemoUrl?: string;
   status?: 'Completed' | 'In Progress';
@@ -54,4 +54,24 @@ export interface ChatMessage {
   sender: 'user' | 'bot';
   text: string;
   timestamp: string;
+}
+
+export interface ExperienceItem {
+  id: string;
+  role: string;
+  company: string;
+  companyUrl?: string;
+  period: string;
+  duration: string;
+  arrangement: string;
+  employmentType: string;
+  cin?: string;
+  summary: string;
+  responsibilities: string[];
+  techUsed: string[];
+  documents?: {
+    label: string;
+    url: string;
+    issuedDate: string;
+  }[];
 }

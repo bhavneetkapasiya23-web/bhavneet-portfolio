@@ -1,401 +1,356 @@
 import React, { useState } from 'react';
-import { projects } from '../data/portfolioData';
-import { Project } from '../types';
-import { 
-  FolderGit2, 
-  ExternalLink, 
-  Github, 
-  Sparkles, 
-  Layers, 
-  CheckCircle2, 
-  Activity, 
-  ArrowRight,
-  Code2,
-  Calendar,
-  Play
-} from 'lucide-react';
+import { ArrowUpRight, Github, Play, X } from 'lucide-react';
+import { GlassButton, GlassCard, GlassTabs } from '@/components/liquid-glass';
+import {
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogFooter,
+  GlassDialogTitle,
+} from '@/components/liquid-glass/glass-dialog';
+import { Reveal } from '@/components/Reveal';
+import { projects } from '@/data/portfolioData';
+import { Project } from '@/types';
+import { InvoiceFlowPreviewCard } from '@/components/InvoiceFlowPreviewCard';
+import { StockDashboardWidget } from '@/components/StockDashboardWidget';
+import { AIBuilderDemoWidget } from '@/components/AIBuilderDemoWidget';
+import { GleanInsightsDemoWidget } from '@/components/GleanInsightsDemoWidget';
+import { InvoiceFlowDemoWidget } from '@/components/InvoiceFlowDemoWidget';
 
-interface ProjectsSectionProps {
-  onOpenStockDemo: () => void;
-  onOpenAIBuilderDemo: () => void;
-}
+type FilterValue = 'All' | 'Full-Stack' | 'Real-Time' | 'AI & ML';
+export type DemoTabId = 'invoiceflow' | 'ai-builder' | 'stock' | 'glean';
 
-export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ 
-  onOpenStockDemo, 
-  onOpenAIBuilderDemo 
-}) => {
-  const [activeFilter, setActiveFilter] = useState<'All' | 'Full-Stack' | 'AI & ML' | 'Real-Time'>('All');
-  const [selectedProjectModal, setSelectedProjectModal] = useState<Project | null>(null);
+const FILTER_OPTIONS: { value: FilterValue; label: string }[] = [
+  { value: 'All', label: 'All' },
+  { value: 'Full-Stack', label: 'Full-Stack' },
+  { value: 'Real-Time', label: 'Real-Time' },
+  { value: 'AI & ML', label: 'AI & ML' },
+];
 
-  const filteredProjects = activeFilter === 'All' 
-    ? projects 
-    : projects.filter(p => p.category === activeFilter);
+const DEMO_OPTIONS: { value: DemoTabId; label: string }[] = [
+  { value: 'invoiceflow', label: 'InvoiceFlow' },
+  { value: 'ai-builder', label: 'AI Builder' },
+  { value: 'stock', label: 'Stock Stream' },
+  { value: 'glean', label: 'GleanInsights' },
+];
+
+const PROJECT_TO_DEMO: Record<string, DemoTabId> = {
+  'invoiceflow': 'invoiceflow',
+  'ai-website-builder': 'ai-builder',
+  'real-time-stock-dashboard': 'stock',
+  'ai-observability-platform': 'glean',
+};
+
+export const ProjectsSection: React.FC = () => {
+  const [filter, setFilter] = useState<FilterValue>('All');
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [activeDemo, setActiveDemo] = useState<DemoTabId>('invoiceflow');
+
+  const filteredProjects =
+    filter === 'All' ? projects : projects.filter((p) => p.category === filter);
+
+  const launchSimulator = (projectId: string) => {
+    const demoId = PROJECT_TO_DEMO[projectId];
+    if (!demoId) return;
+    setActiveDemo(demoId);
+    setSelectedProject(null);
+    requestAnimationFrame(() => {
+      document.getElementById('interactive-demos')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    });
+  };
 
   return (
-    <section id="projects" className="py-20 bg-[#090d16] relative border-t border-slate-800/80">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/20 text-sky-400 text-xs font-mono font-medium">
-            <FolderGit2 className="w-3.5 h-3.5" />
-            <span>PORTFOLIO SHOWCASE</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-            Featured <span className="bg-gradient-to-r from-sky-400 via-indigo-300 to-purple-400 bg-clip-text text-transparent">Engineering Projects</span>
-          </h2>
-          <p className="text-slate-400 text-base">
-            End-to-end applications designed for performance, AI integration, scalability, and robust user experience.
-          </p>
-        </div>
-
-        {/* Filter Tabs */}
-        <div className="flex items-center justify-center gap-2 mb-12 flex-wrap">
-          {(['All', 'Full-Stack', 'Real-Time', 'AI & ML'] as const).map((filter) => (
-            <button
-              key={filter}
-              onClick={() => setActiveFilter(filter)}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                activeFilter === filter
-                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                  : 'bg-slate-900/80 text-slate-400 hover:text-white hover:bg-slate-800 border border-slate-800'
-              }`}
-            >
-              {filter} Projects
-            </button>
-          ))}
-        </div>
-
-        {/* Projects Cards Grid */}
-        <div className="space-y-12">
-          {filteredProjects.map((project, index) => {
-            const isEven = index % 2 === 0;
-
-            return (
-              <div 
-                key={project.id}
-                id={`project-card-${project.id}`}
-                className="bg-[#0c101d] border border-slate-800/90 hover:border-slate-700/80 rounded-3xl overflow-hidden shadow-2xl transition-all duration-300 group"
-              >
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 items-center">
-                  
-                  {/* Image & Preview Column */}
-                  <div className={`lg:col-span-6 p-5 sm:p-7 ${isEven ? 'lg:order-1' : 'lg:order-2'}`}>
-                    <div className="relative rounded-2xl overflow-hidden border border-slate-700/60 shadow-xl aspect-[16/10] bg-slate-900 group">
-                      <img 
-                        src={project.image} 
-                        alt={project.title}
-                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#0c101d] via-transparent to-transparent opacity-40" />
-                      
-                      {/* Floating Status & Year Badge */}
-                      <div className="absolute top-4 left-4 flex items-center gap-2">
-                        <span className="px-3 py-1 rounded-full bg-slate-900/90 backdrop-blur-md border border-slate-700 text-xs font-mono font-medium text-white flex items-center gap-1.5">
-                          <Calendar className="w-3.5 h-3.5 text-indigo-400" />
-                          {project.year}
-                        </span>
-                        {project.status === 'In Progress' && (
-                          <span className="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-[11px] font-mono text-amber-300 font-semibold flex items-center gap-1">
-                            <Activity className="w-3 h-3 animate-spin" />
-                            In Progress
-                          </span>
-                        )}
-                        {project.status === 'Completed' && (
-                          <span className="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-[11px] font-mono text-emerald-300 font-semibold flex items-center gap-1">
-                            <CheckCircle2 className="w-3 h-3" />
-                            Shipped
-                          </span>
-                        )}
-                      </div>
-
-    {/* Interactive demo quick hover trigger */}
-        <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-3 p-4">
-               {project.id === 'real-time-stock-dashboard' && (
-               
-    <a
-                href={project.liveDemoUrl || 'https://live-stock-dashboard-tau.vercel.app/'}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-2 shadow-lg cursor-pointer transform translate-y-2 group-hover:translate-y-0 transition-transform"
+    <section
+      id="projects"
+      className="relative py-[72px] md:py-[120px] px-4 sm:px-6"
     >
-      <ExternalLink className="w-4 h-4" />
-      <span>Live Demo (Actual Website)</span>
-       </a>
-       
-        )}
-                        {project.id === 'ai-website-builder' && (
-                          <a
-                            href={project.liveDemoUrl || 'https://ai-site-builder-2tq6.vercel.app/'}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold flex items-center gap-2 shadow-lg cursor-pointer transform translate-y-2 group-hover:translate-y-0 transition-transform"
-                          >
-                            <ExternalLink className="w-4 h-4" />
-                            <span>Visit Live Website</span>
-                          </a>
-                        )}
-                        {project.id === 'ai-observability-platform' && (
-                          <a
-                            href={project.liveDemoUrl || 'https://gleaninsights.vercel.app'}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold flex items-center gap-2 shadow-lg cursor-pointer transform translate-y-2 group-hover:translate-y-0 transition-transform"
-                          >
-                            <ExternalLink className="w-4 h-4" />
-                            <span>Visit Live Website</span>
-                          </a>
-                        )}
-                        <button
-                          onClick={() => setSelectedProjectModal(project)}
-                          className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-600 flex items-center gap-1.5 cursor-pointer transform translate-y-2 group-hover:translate-y-0 transition-transform"
-                        >
-                          <Code2 className="w-4 h-4" />
-                          <span>Deep Dive</span>
-                        </button>
-                      </div>
-
-                    </div>
-                  </div>
-
-                  {/* Details Column */}
-                  <div className={`lg:col-span-6 p-6 sm:p-8 space-y-4 ${isEven ? 'lg:order-2' : 'lg:order-1'}`}>
-                    
-                    {/* Category & Title */}
-                    <div>
-                      <span className="text-xs font-mono uppercase tracking-wider text-indigo-400 font-semibold">
-                        {project.category} Architecture
-                      </span>
-                      <h3 className="text-2xl sm:text-3xl font-extrabold text-white group-hover:text-indigo-200 transition-colors mt-1">
-                        {project.title}
-                      </h3>
-                      <p className="text-xs sm:text-sm text-slate-400 font-mono mt-0.5">
-                        {project.subtitle}
-                      </p>
-                    </div>
-
-                    {/* Short Description */}
-                    <p className="text-slate-300 text-sm leading-relaxed">
-                      {project.description}
-                    </p>
-
-                    {/* Resume Key Highlights Checklist */}
-                    <div className="space-y-2 pt-1">
-                      {project.highlights.slice(0, 3).map((highlight, hIdx) => (
-                        <div key={hIdx} className="flex items-start gap-2.5 text-xs text-slate-300 leading-snug">
-                          <CheckCircle2 className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" />
-                          <span>{highlight}</span>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Tech Stack Tags */}
-                    <div className="pt-2">
-                      <p className="text-[11px] font-mono text-slate-400 mb-2">Technologies Used:</p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {project.techStack.map((tech) => (
-                          <span 
-                            key={tech}
-                            className="px-2.5 py-1 rounded-lg text-xs font-mono font-medium bg-slate-900 text-slate-300 border border-slate-800"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Action Buttons */}
-                    <div className="flex flex-wrap items-center gap-3 pt-3">
-                      {project.id === 'real-time-stock-dashboard' && (
-  <>
-    <a
-      href={project.liveDemoUrl || 'https://live-stock-dashboard-tau.vercel.app/'}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all shadow-md shadow-indigo-600/30 cursor-pointer"
-    >
-      <ExternalLink className="w-3.5 h-3.5" />
-      <span>Live Demo (Actual Website)</span>
-    </a>
-
-    <button
-      onClick={onOpenStockDemo}
-      className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-indigo-950/50 hover:bg-indigo-900/50 text-indigo-300 border border-indigo-800/60 text-xs font-medium transition-colors cursor-pointer"
-    >
-      <Play className="w-3.5 h-3.5 fill-current" />
-      <span>In-App Simulator</span>
-    </button>
-  </>
-)}
-
-                      {project.id === 'ai-website-builder' && (
-                        <>
-                          <a
-                            href={project.liveDemoUrl || 'https://ai-site-builder-2tq6.vercel.app/'}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition-all shadow-md shadow-purple-600/30 cursor-pointer"
-                          >
-                            <ExternalLink className="w-3.5 h-3.5" />
-                            <span>Live Demo (Actual Website)</span>
-                          </a>
-
-                          <button
-                            onClick={onOpenAIBuilderDemo}
-                            className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-purple-950/50 hover:bg-purple-900/50 text-purple-300 border border-purple-800/60 text-xs font-medium transition-colors cursor-pointer"
-                          >
-                            <Sparkles className="w-3.5 h-3.5" />
-                            <span>In-App Simulator</span>
-                          </button>
-                        </>
-                      )}
-
-                      {project.id === 'ai-observability-platform' && (
-                        <a
-                          href={project.liveDemoUrl || 'https://gleaninsights.vercel.app'}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition-all shadow-md shadow-sky-600/30 cursor-pointer"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                          <span>Live Demo (Actual Website)</span>
-                        </a>
-                      )}
-
-                      <a
-                        href={project.githubUrl || 'https://github.com/bhavneetkapasiya23'}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 text-xs font-medium transition-colors"
-                      >
-                        <Github className="w-3.5 h-3.5" />
-                        <span>Source Code</span>
-                      </a>
-
-                      <button
-                        onClick={() => setSelectedProjectModal(project)}
-                        className="flex items-center gap-1 px-3 py-2.5 rounded-xl text-slate-400 hover:text-white text-xs font-medium transition-colors cursor-pointer"
-                      >
-                        <span>Full Breakdown</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-
-                  </div>
-
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-      </div>
-
-      {/* Project Details Modal */}
-      {selectedProjectModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-          <div className="relative w-full max-w-2xl bg-[#0c101d] border border-slate-700 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6 my-8 animate-in fade-in zoom-in-95 duration-200">
-            
-            {/* Modal Header */}
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-xs font-mono uppercase text-indigo-400 font-semibold">
-                  {selectedProjectModal.category} • {selectedProjectModal.year}
-                </span>
-                <h3 className="text-2xl font-bold text-white mt-1">
-                  {selectedProjectModal.title}
-                </h3>
-                <p className="text-xs text-slate-400 font-mono">
-                  {selectedProjectModal.subtitle}
-                </p>
-              </div>
-              <button
-                onClick={() => setSelectedProjectModal(null)}
-                className="p-2 rounded-full bg-slate-800 text-slate-400 hover:text-white border border-slate-700 cursor-pointer"
-              >
-                ✕
-              </button>
-            </div>
-
-            {/* Modal Image */}
-            <div className="rounded-2xl overflow-hidden border border-slate-700/80 aspect-video">
-              <img 
-                src={selectedProjectModal.image} 
-                alt={selectedProjectModal.title}
-                className="w-full h-full object-cover"
-              />
-            </div>
-
-            {/* Detailed description */}
+      <div className="mx-auto max-w-[1100px] space-y-16">
+        {/* Header & Filter Tabs */}
+        <Reveal>
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
             <div className="space-y-3">
-              <h4 className="text-sm font-bold text-white">System Architecture & Overview</h4>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                {selectedProjectModal.longDescription}
+              <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-[#4F5D75]">
+                Selected Work
+              </p>
+              <h2 className="font-serif-display text-[clamp(2.25rem,4.5vw,3.25rem)] leading-[1.1] tracking-[-0.015em] text-[#1F1E1C] font-normal">
+                Projects &amp; live sandboxes
+              </h2>
+              <p className="max-w-[60ch] text-[17px] leading-[1.65] text-[#6B6760]">
+                Full-stack products, real-time data visualizers, and AI-enabled
+                systems—deployed publicly with interactive in-browser simulators below.
               </p>
             </div>
 
-            {/* Highlights */}
-            <div className="space-y-2">
-              <h4 className="text-sm font-bold text-white">Key Engineering Highlights</h4>
-              <div className="space-y-2">
-                {selectedProjectModal.highlights.map((h, i) => (
-                  <div key={i} className="flex items-start gap-2 text-xs sm:text-sm text-slate-300">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                    <span>{h}</span>
+            <div className="overflow-x-auto pb-1 -mx-1 px-1">
+              <GlassTabs<FilterValue>
+                aria-label="Filter projects by category"
+                options={FILTER_OPTIONS}
+                value={filter}
+                onValueChange={setFilter}
+                size="md"
+                highlightClassName="bg-[#1F1E1C]/[0.08]"
+                className="text-[#1F1E1C]"
+              />
+            </div>
+          </div>
+        </Reveal>
+
+        {/* Project Cards Grid */}
+        <Reveal delayMs={60}>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {filteredProjects.map((project) => (
+              <GlassCard
+                key={project.id}
+                surface="frosted"
+                tintAmount="tinted"
+                className="group rounded-[24px] border border-[#E5E0D8]/80 p-5 sm:p-6 text-[#1F1E1C] flex flex-col h-full transition-transform duration-200 hover:-translate-y-0.5"
+              >
+                {/* Visual Preview */}
+                <button
+                  type="button"
+                  onClick={() => setSelectedProject(project)}
+                  className="block w-full aspect-[16/10] overflow-hidden rounded-[16px] border border-[#E5E0D8] bg-[#EDE8E0] text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F5D75]"
+                  aria-label={`View details for ${project.title}`}
+                >
+                  {project.image ? (
+                    <img
+                      src={project.image}
+                      alt={project.title}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                    />
+                  ) : (
+                    <InvoiceFlowPreviewCard compact />
+                  )}
+                </button>
+
+                {/* Content */}
+                <div className="flex flex-col flex-1 pt-5 space-y-3">
+                  <div className="flex items-center justify-between gap-3 text-[12px] font-mono text-[#6B6760]">
+                    <span>{project.category}</span>
+                    <span>{project.year}</span>
                   </div>
-                ))}
+
+                  <div className="space-y-1.5">
+                    <h3 className="text-[20px] font-semibold tracking-[-0.01em] text-[#1F1E1C]">
+                      {project.title}
+                    </h3>
+                    <p className="text-[15px] leading-[1.6] text-[#6B6760]">
+                      {project.description}
+                    </p>
+                  </div>
+
+                  <p className="text-[12px] font-mono text-[#4F5D75] pt-1">
+                    {project.techStack.slice(0, 5).join(' · ')}
+                    {project.techStack.length > 5 ? ` · +${project.techStack.length - 5}` : ''}
+                  </p>
+
+                  {/* Actions */}
+                  <div className="mt-auto pt-4 border-t border-[#E5E0D8] flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      <GlassButton
+                        size="sm"
+                        onClick={() => setSelectedProject(project)}
+                        className="text-[#1F1E1C] border-[#E5E0D8] text-[13px] font-medium px-3.5"
+                      >
+                        Details
+                      </GlassButton>
+                      <GlassButton
+                        size="sm"
+                        material="tinted"
+                        onClick={() => launchSimulator(project.id)}
+                        icon={<Play />}
+                        iconPosition="start"
+                        className="bg-[#4F5D75] text-white hover:bg-[#435066] text-[13px] font-medium px-3.5"
+                      >
+                        Try Demo
+                      </GlassButton>
+                    </div>
+
+                    <div className="flex items-center gap-3 text-[13px] font-medium text-[#6B6760]">
+                      {project.githubUrl && (
+                        <a
+                          href={project.githubUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 hover:text-[#1F1E1C] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F5D75] rounded"
+                          aria-label={`${project.title} source code on GitHub`}
+                        >
+                          <Github className="h-4 w-4" />
+                          <span>Code</span>
+                        </a>
+                      )}
+                      {project.liveDemoUrl && (
+                        <a
+                          href={project.liveDemoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-0.5 hover:text-[#4F5D75] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F5D75] rounded"
+                        >
+                          <span>Live</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </GlassCard>
+            ))}
+          </div>
+        </Reveal>
+
+        {/* Embedded Interactive Live Demos (replaces separate LiveDemosSection) */}
+        <Reveal delayMs={80}>
+          <div
+            id="interactive-demos"
+            className="pt-8 border-t border-[#E5E0D8] space-y-6 scroll-mt-28"
+          >
+            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+              <div className="space-y-1.5">
+                <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-[#4F5D75]">
+                  Interactive Demos
+                </p>
+                <h3 className="font-serif-display text-[clamp(1.75rem,3.5vw,2.5rem)] leading-[1.15] tracking-[-0.015em] text-[#1F1E1C] font-normal">
+                  Try the systems in-browser
+                </h3>
+              </div>
+
+              <div className="overflow-x-auto pb-1 -mx-1 px-1">
+                <GlassTabs<DemoTabId>
+                  aria-label="Choose interactive project simulator"
+                  options={DEMO_OPTIONS}
+                  value={activeDemo}
+                  onValueChange={setActiveDemo}
+                  size="md"
+                  highlightClassName="bg-[#1F1E1C]/[0.08]"
+                  className="text-[#1F1E1C]"
+                />
               </div>
             </div>
 
-            {/* Tech Stack */}
-            <div className="space-y-2">
-              <h4 className="text-sm font-bold text-white">Technology Stack</h4>
-              <div className="flex flex-wrap gap-2">
-                {selectedProjectModal.techStack.map((tech) => (
-                  <span key={tech} className="px-3 py-1 rounded-lg bg-slate-900 border border-slate-800 text-xs text-indigo-300 font-mono">
-                    {tech}
-                  </span>
-                ))}
-              </div>
+            <div>
+              {activeDemo === 'invoiceflow' && <InvoiceFlowDemoWidget />}
+              {activeDemo === 'ai-builder' && <AIBuilderDemoWidget />}
+              {activeDemo === 'stock' && <StockDashboardWidget />}
+              {activeDemo === 'glean' && <GleanInsightsDemoWidget />}
             </div>
+          </div>
+        </Reveal>
+      </div>
 
-            {/* Footer Buttons */}
-            <div className="pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                {selectedProjectModal.liveDemoUrl && !selectedProjectModal.liveDemoUrl.startsWith('#') && (
+      {/* Project Detail GlassDialog */}
+      <GlassDialog
+        open={selectedProject !== null}
+        onOpenChange={(open) => {
+          if (!open) setSelectedProject(null);
+        }}
+      >
+        <GlassDialogContent
+          tint={0.86}
+          className="w-[min(46rem,calc(100%-2rem))] max-h-[88vh] rounded-[32px] p-6 sm:p-7 text-[#1F1E1C]"
+        >
+          {selectedProject && (
+            <div className="flex flex-col max-h-[calc(88vh-3.5rem)] gap-4">
+              <div className="flex items-start justify-between gap-4 shrink-0">
+                <div className="space-y-1">
+                  <div className="text-[12px] font-mono text-[#4F5D75]">
+                    {selectedProject.category} · {selectedProject.year}
+                  </div>
+                  <GlassDialogTitle className="font-serif-display text-[30px] leading-[1.1] font-normal text-[#1F1E1C]">
+                    {selectedProject.title}
+                  </GlassDialogTitle>
+                  <GlassDialogDescription className="mt-0! text-[15px] text-[#6B6760] opacity-100">
+                    {selectedProject.subtitle}
+                  </GlassDialogDescription>
+                </div>
+
+                <GlassDialogClose
+                  aria-label="Close project details"
+                  className="h-9! w-9! px-0! shrink-0 bg-[#1F1E1C]/[0.06] text-[#1F1E1C]"
+                >
+                  <X className="h-4 w-4" />
+                </GlassDialogClose>
+              </div>
+
+              <div className="min-h-0 flex-1 overflow-y-auto pr-1 space-y-5">
+                <div className="aspect-[16/9] w-full overflow-hidden rounded-2xl border border-[#E5E0D8] bg-[#EDE8E0]">
+                  {selectedProject.image ? (
+                    <img
+                      src={selectedProject.image}
+                      alt={selectedProject.title}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <InvoiceFlowPreviewCard />
+                  )}
+                </div>
+
+                <p className="text-[15px] leading-[1.65] text-[#1F1E1C]">
+                  {selectedProject.longDescription}
+                </p>
+
+                <div className="space-y-2">
+                  <h4 className="text-[12px] font-medium uppercase tracking-[0.12em] text-[#4F5D75]">
+                    Key Highlights
+                  </h4>
+                  <ul className="space-y-1.5 text-[14px] leading-[1.6] text-[#6B6760] list-disc pl-5 marker:text-[#4F5D75]">
+                    {selectedProject.highlights.map((h) => (
+                      <li key={h}>{h}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="space-y-2">
+                  <h4 className="text-[12px] font-medium uppercase tracking-[0.12em] text-[#4F5D75]">
+                    Tech Stack
+                  </h4>
+                  <p className="text-[13px] font-mono text-[#1F1E1C] leading-relaxed">
+                    {selectedProject.techStack.join(' · ')}
+                  </p>
+                </div>
+              </div>
+
+              <GlassDialogFooter className="shrink-0 mt-1 pt-4 border-t border-[#E5E0D8] mx-0! flex-wrap">
+                {selectedProject.githubUrl && (
                   <a
-                    href={selectedProjectModal.liveDemoUrl}
+                    href={selectedProject.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold shadow-md shadow-purple-600/30 transition-all"
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#1F1E1C]/[0.07] hover:bg-[#1F1E1C]/[0.12] text-[#1F1E1C] px-5 text-[14px] font-medium transition-colors"
                   >
-                    <ExternalLink className="w-4 h-4" />
-                    <span>Launch Live Demo</span>
+                    <Github className="h-4 w-4" />
+                    <span>Source Code</span>
                   </a>
                 )}
-
-                <a
-                  href={selectedProjectModal.githubUrl || 'https://github.com/bhavneetkapasiya23'}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 text-slate-200 border border-slate-800 hover:bg-slate-800 text-xs font-semibold"
+                {selectedProject.liveDemoUrl && (
+                  <a
+                    href={selectedProject.liveDemoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#4F5D75] hover:bg-[#435066] text-white px-5 text-[14px] font-medium transition-colors"
+                  >
+                    <span>Open Live Site</span>
+                    <ArrowUpRight className="h-4 w-4" />
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => launchSimulator(selectedProject.id)}
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#1F1E1C] hover:bg-[#35332F] text-[#FBF9F6] px-5 text-[14px] font-medium transition-colors cursor-pointer"
                 >
-                  <Github className="w-4 h-4" />
-                  <span>View on GitHub</span>
-                </a>
-              </div>
-
-              <button
-                onClick={() => setSelectedProjectModal(null)}
-                className="px-5 py-2 rounded-xl bg-slate-800 text-slate-200 hover:text-white border border-slate-700 text-xs font-semibold cursor-pointer"
-              >
-                Close Window
-              </button>
+                  <Play className="h-4 w-4" />
+                  <span>Launch Simulator</span>
+                </button>
+              </GlassDialogFooter>
             </div>
-
-          </div>
-        </div>
-      )}
+          )}
+        </GlassDialogContent>
+      </GlassDialog>
     </section>
   );
 };

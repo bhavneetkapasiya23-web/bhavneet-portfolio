@@ -3,7 +3,7 @@ import portraitFullImg from '../assets/images/IMG_6003.JPG.jpeg';
 import aiBuilderImg from '../assets/images/project_ai_builder_1788079318903.jpg';
 import stockDashImg from '../assets/images/project_stock_dash_1788079332325.jpg';
 import observabilityImg from '../assets/images/project_observability_1788079347570.jpg';
-import { Project, SkillCategory, EducationItem, CertificationItem, CoreStrength } from '../types';
+import { Project, SkillCategory, EducationItem, CertificationItem, CoreStrength, ExperienceItem } from '../types';
 
 export const personalInfo = {
   name: 'Bhavneet',
@@ -23,9 +23,47 @@ export const personalInfo = {
 
 export const stats = [
   { label: 'Projects Built', value: '5+', icon: 'Code2' },
+  { label: 'Internship', value: '3 Mos', icon: 'Briefcase' },
   { label: 'Core Technologies', value: '15+', icon: 'Layers' },
-  { label: 'Degree Focus', value: 'B.Tech AI', icon: 'GraduationCap' },
   { label: 'Status', value: 'Available', icon: 'Sparkles' },
+];
+
+export const experienceList: ExperienceItem[] = [
+  {
+    id: 'kaalstrike-web-dev-intern',
+    role: 'Web Developer Intern',
+    company: 'Kaalstrike Armament Private Limited',
+    companyUrl: 'https://www.kaalstrikearmament.com',
+    period: '25 June 2026 – 24 September 2026',
+    duration: '3 Months',
+    arrangement: 'Remote',
+    employmentType: 'Paid Internship',
+    cin: 'U71200UP2026PTC240757',
+    summary:
+      'Completed a 3-month remote paid Web Developer Internship contributing to the development, maintenance, testing, debugging, and continuous improvement of responsive web applications.',
+    responsibilities: [
+      'Developed and maintained responsive user interfaces using HTML, CSS, and JavaScript.',
+      'Created reusable UI components to improve code organization and maintainability.',
+      'Implemented website layouts and styling to ensure a consistent user experience across pages.',
+      'Integrated frontend components with backend APIs to display dynamic data.',
+      'Identified and fixed UI bugs, layout issues, and browser compatibility problems.',
+      'Tested website functionality and responsiveness across different screen sizes and devices.',
+      'Collaborated with team members to implement design requirements and improve existing website features.',
+    ],
+    techUsed: ['HTML5', 'CSS3', 'JavaScript', 'Reusable UI Components', 'REST API Integration', 'Cross-Browser Testing'],
+    documents: [
+      {
+        label: 'Experience Letter',
+        url: '/assets/aistudio/Bhavneet_Experience_Letter_89b3ef21.pdf',
+        issuedDate: 'Issued 28 Sept 2026',
+      },
+      {
+        label: 'Offer Letter',
+        url: '/assets/aistudio/BHAVNEET_OFFER_LETTER_54fcf76d.pdf',
+        issuedDate: 'Issued 15 June 2026',
+      },
+    ],
+  },
 ];
 
 export const projects: Project[] = [
@@ -88,8 +126,29 @@ export const projects: Project[] = [
     ],
     techStack: ['React.js', 'Tailwind CSS', 'TypeScript', 'AI Anomaly Detection', 'REST APIs', 'System Architecture'],
     image: observabilityImg,
-    githubUrl: 'https://github.com/bhavneetkapasiya23',
+    githubUrl: 'https://github.com/bhavneetkapasiya23-web/Glean-Insights',
     liveDemoUrl: 'https://gleaninsights.vercel.app',
+    status: 'Completed',
+    featured: true,
+  },
+  {
+    id: 'invoiceflow',
+    title: 'InvoiceFlow',
+    subtitle: 'SaaS-Style GST Billing, Stripe Checkout & AI Invoicing System',
+    year: '2026',
+    category: 'Full-Stack',
+    description: 'A SaaS-style invoicing and billing platform where freelancers and small businesses manage clients, create GST-ready invoices (CGST+SGST vs IGST), collect Stripe payments via public links, automate recurring bills, and draft invoices with AI.',
+    longDescription: 'Engineered a full-stack billing platform backed by PostgreSQL (Neon) and Prisma ORM with strict integer paise arithmetic to eliminate floating-point drift. Supports transactional sequential numbering (INV-2026-0001), automatic India GST splitting, a centralized invoice status state machine that freezes numbers upon sending, PDFKit export with Nodemailer delivery, unguessable public payable links powered by Stripe Checkout and idempotent webhooks, node-cron jobs for recurring invoices and overdue reminders, and natural-language AI drafting via OpenRouter.',
+    highlights: [
+      'Built an India GST-aware calculation engine using integer paise arithmetic (auto-splitting CGST+SGST for intra-state vs IGST for inter-state) and transactional sequential invoice numbering.',
+      'Implemented a centralized invoice status machine (DRAFT, SENT, PARTIALLY_PAID, PAID, OVERDUE, VOID) with PDFKit generation, email delivery, and unguessable public payable links.',
+      'Integrated Stripe Checkout with idempotent webhook processing (StripeEvent table), manual payment recording, and dynamic Recharts revenue analytics.',
+      'Automated recurring invoices (weekly/monthly/quarterly/yearly) and overdue reminders using node-cron jobs, plus AI natural-language invoice and reminder drafting via OpenRouter API.',
+      'Hardened with JWT access/refresh tokens (httpOnly cookie), bcrypt, Zod validation, strict per-user scoping, Vitest + Supertest tests, Docker, and GitHub Actions CI.'
+    ],
+    techStack: ['React.js', 'TypeScript', 'Tailwind CSS', 'TanStack Query', 'Recharts', 'Node.js', 'Express.js', 'PostgreSQL', 'Prisma ORM', 'Stripe API', 'PDFKit', 'Nodemailer', 'node-cron', 'OpenRouter API', 'Docker'],
+    githubUrl: 'https://github.com/bhavneetkapasiya23-web/Invoice-Flow-',
+    liveDemoUrl: 'https://invoiceflow-1.vercel.app/',
     status: 'Completed',
     featured: true,
   },
@@ -252,11 +311,15 @@ export const quickFAQ = [
   },
   {
     question: "What projects has Bhavneet built?",
-    answer: "His highlighted projects include the AI Website Builder (full-stack prompt-to-site generator with Stripe payments & PostgreSQL), the Real-Time Stock Dashboard (WebSocket-driven live market visualizer with Recharts), and the AI-Powered Observability Platform (GleanInsights cloud telemetry & anomaly detection)."
+    answer: "His highlighted projects include InvoiceFlow (GST-ready SaaS invoicing & billing with Stripe webhooks, cron automation & AI drafting), the AI Website Builder (full-stack prompt-to-site generator with Stripe payments & PostgreSQL), the Real-Time Stock Dashboard (WebSocket-driven live market visualizer with Recharts), and the AI-Powered Observability Platform (GleanInsights cloud telemetry & anomaly detection)."
   },
   {
     question: "What is his educational background?",
     answer: "Bhavneet is currently pursuing a Bachelor of Technology in Computer Science and Engineering (Artificial Intelligence) at Meerut Institute of Engineering and Technology (MIET), Meerut (2023–Pursuing)."
+  },
+  {
+    question: "What internship experience does Bhavneet have?",
+    answer: "Bhavneet completed a 3-month paid remote Web Developer Internship at Kaalstrike Armament Private Limited (25 June 2026 – 24 September 2026), building responsive HTML/CSS/JS interfaces, reusable UI components, backend API integrations, and cross-browser fixes."
   },
   {
     question: "Is Bhavneet open to internships or job opportunities?",

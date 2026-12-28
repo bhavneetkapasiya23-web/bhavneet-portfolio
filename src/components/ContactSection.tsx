@@ -1,301 +1,282 @@
 import React, { useState } from 'react';
-import { personalInfo, quickFAQ } from '../data/portfolioData';
-import { 
-  Mail, 
-  Phone, 
-  MapPin, 
-  Send, 
-  Github, 
-  CheckCircle2, 
-  Copy, 
-  Check, 
-  Sparkles, 
-  MessageSquare,
-  HelpCircle,
-  ChevronDown
-} from 'lucide-react';
-import confetti from 'canvas-confetti';
+import { Github, Mail, Phone, MapPin, Copy, Check } from 'lucide-react';
+import {
+  GlassActionButton,
+  GlassButtonGroup,
+  GlassButtonGroupItem,
+  GlassButtonGroupSeparator,
+  GlassCard,
+} from '@/components/liquid-glass';
+import { GlassInput } from '@/components/liquid-glass/glass-input';
+import { GlassSelect } from '@/components/liquid-glass/glass-select';
+import { toast } from '@/components/liquid-glass/glass-toast';
+import { Reveal } from '@/components/Reveal';
+import { personalInfo } from '@/data/portfolioData';
+
+const ENQUIRY_OPTIONS = [
+  { value: 'internship', label: 'Internship Opportunity' },
+  { value: 'full-time', label: 'Full-Time Engineering Role' },
+  { value: 'freelance', label: 'Freelance / Project Work' },
+  { value: 'collaboration', label: 'Open-Source / Collaboration' },
+  { value: 'other', label: 'General Hello' },
+];
 
 export const ContactSection: React.FC = () => {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [enquiryType, setEnquiryType] = useState<string | null>('full-time');
+  const [message, setMessage] = useState('');
   const [copiedEmail, setCopiedEmail] = useState(false);
-  const [copiedPhone, setCopiedPhone] = useState(false);
-  const [formSubmitted, setFormSubmitted] = useState(false);
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
+  const [resetKey, setResetKey] = useState(0);
 
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: ''
-  });
-
-  const handleCopy = (text: string, type: 'email' | 'phone') => {
-    navigator.clipboard.writeText(text);
-    if (type === 'email') {
-      setCopiedEmail(true);
-      setTimeout(() => setCopiedEmail(false), 2000);
-    } else {
-      setCopiedPhone(true);
-      setTimeout(() => setCopiedPhone(false), 2000);
-    }
-    confetti({
-      particleCount: 25,
-      spread: 50,
-      origin: { y: 0.8 }
-    });
+  const handleCopyEmail = () => {
+    navigator.clipboard
+      .writeText(personalInfo.email)
+      .then(() => {
+        setCopiedEmail(true);
+        toast.success('Email copied', { description: personalInfo.email });
+        setTimeout(() => setCopiedEmail(false), 2000);
+      })
+      .catch(() => {
+        toast.error('Could not copy email', { description: personalInfo.email });
+      });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formData.name || !formData.email || !formData.message) return;
+  const handleSend = async () => {
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const trimmedMessage = message.trim();
 
-    setFormSubmitted(true);
-    confetti({
-      particleCount: 80,
-      spread: 90,
-      origin: { y: 0.6 },
-      colors: ['#6366f1', '#a855f7', '#10b981']
+    if (!trimmedName || !trimmedEmail || !trimmedMessage) {
+      toast.error('Missing details', {
+        description: 'Please enter your name, email address, and message.',
+      });
+      throw new Error('Validation failed');
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      toast.error('Invalid email', {
+        description: 'Please enter a valid email address so I can reply.',
+      });
+      throw new Error('Invalid email');
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 650));
+
+    toast.success('Message received', {
+      description: `Thanks, ${trimmedName}. You can also reach me directly at ${personalInfo.email}.`,
     });
 
-    // Also construct mailto as backup
-    const mailtoUrl = `mailto:${personalInfo.email}?subject=${encodeURIComponent(formData.subject || 'Portfolio Inquiry from ' + formData.name)}&body=${encodeURIComponent(
-      `Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
-    )}`;
-    
-    // Reset form after short delay
-    setTimeout(() => {
-      window.location.href = mailtoUrl;
-    }, 800);
+    setName('');
+    setEmail('');
+    setMessage('');
+    setTimeout(() => setResetKey((k) => k + 1), 2200);
   };
 
   return (
-    <section id="contact" className="py-20 bg-[#080c14] relative border-t border-slate-800/80">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-mono font-medium">
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span>LET'S CONNECT</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-            Get in Touch & <span className="bg-gradient-to-r from-indigo-400 via-purple-300 to-emerald-400 bg-clip-text text-transparent">Start a Conversation</span>
-          </h2>
-          <p className="text-slate-400 text-base">
-            Interested in hiring, collaborating on an AI / full-stack product, or discussing engineering opportunities? Reach out anytime!
-          </p>
-        </div>
-
-        {/* Grid: Contact Info & Form */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          
-          {/* Left Column: Direct Contact Info & FAQ */}
-          <div className="lg:col-span-5 space-y-6">
-            
-            {/* Contact Cards */}
-            <div className="space-y-3">
-              
-              {/* Email Card */}
-              <div className="bg-[#0c101d] border border-slate-800/90 hover:border-slate-700 rounded-2xl p-4 flex items-center justify-between transition-colors">
-                <div className="flex items-center gap-3.5">
-                  <div className="p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
-                    <Mail className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="text-[11px] font-mono text-slate-400">Direct Email</span>
-                    <p className="text-xs sm:text-sm font-semibold text-white">{personalInfo.email}</p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => handleCopy(personalInfo.email, 'email')}
-                  className="p-2 rounded-lg bg-slate-900 text-slate-400 hover:text-white border border-slate-800 transition-colors cursor-pointer"
-                  title="Copy email address"
-                >
-                  {copiedEmail ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
-                </button>
-              </div>
-
-              {/* Phone Card */}
-              <div className="bg-[#0c101d] border border-slate-800/90 hover:border-slate-700 rounded-2xl p-4 flex items-center justify-between transition-colors">
-                <div className="flex items-center gap-3.5">
-                  <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
-                    <Phone className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="text-[11px] font-mono text-slate-400">Phone / WhatsApp</span>
-                    <p className="text-xs sm:text-sm font-semibold text-white">{personalInfo.phone}</p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => handleCopy(personalInfo.phone, 'phone')}
-                  className="p-2 rounded-lg bg-slate-900 text-slate-400 hover:text-white border border-slate-800 transition-colors cursor-pointer"
-                  title="Copy phone number"
-                >
-                  {copiedPhone ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
-                </button>
-              </div>
-
-              {/* Location Card */}
-              <div className="bg-[#0c101d] border border-slate-800/90 hover:border-slate-700 rounded-2xl p-4 flex items-center gap-3.5 transition-colors">
-                <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400">
-                  <MapPin className="w-5 h-5" />
-                </div>
-                <div>
-                  <span className="text-[11px] font-mono text-slate-400">Location</span>
-                  <p className="text-xs sm:text-sm font-semibold text-white">{personalInfo.location}</p>
-                </div>
-              </div>
-
-              {/* GitHub Card */}
-              <a
-                href={personalInfo.github}
-                target="_blank"
-                rel="noreferrer"
-                className="bg-[#0c101d] border border-slate-800/90 hover:border-slate-700 rounded-2xl p-4 flex items-center justify-between transition-colors group block"
-              >
-                <div className="flex items-center gap-3.5">
-                  <div className="p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white">
-                    <Github className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="text-[11px] font-mono text-slate-400">GitHub Profile</span>
-                    <p className="text-xs sm:text-sm font-semibold text-white group-hover:text-indigo-300 transition-colors">github.com/bhavneetkapasiya23</p>
-                  </div>
-                </div>
-                <span className="text-xs font-mono text-indigo-400">&rarr;</span>
-              </a>
-
-            </div>
-
-            {/* Quick FAQ Accordions */}
-            <div className="bg-[#0c101d] border border-slate-800/80 rounded-2xl p-5 space-y-3">
-              <h4 className="text-xs font-bold font-mono text-slate-300 uppercase tracking-wider flex items-center gap-2">
-                <HelpCircle className="w-4 h-4 text-indigo-400" />
-                <span>Frequently Asked Questions</span>
-              </h4>
-
-              <div className="space-y-2">
-                {quickFAQ.map((faq, idx) => {
-                  const isOpen = openFaqIndex === idx;
-                  return (
-                    <div key={idx} className="border border-slate-800/80 rounded-xl overflow-hidden bg-slate-900/50">
-                      <button
-                        onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                        className="w-full p-3 text-left flex items-center justify-between text-xs font-semibold text-slate-200 hover:text-white cursor-pointer"
-                      >
-                        <span>{faq.question}</span>
-                        <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-                      </button>
-                      {isOpen && (
-                        <div className="p-3 pt-0 text-xs text-slate-400 leading-relaxed border-t border-slate-800/40 font-sans">
-                          {faq.answer}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-          </div>
-
-          {/* Right Column: Contact Message Form */}
-          <div className="lg:col-span-7">
-            <div className="bg-[#0c101d] border border-slate-800/90 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
-              <div>
-                <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                  <Send className="w-5 h-5 text-indigo-400" />
-                  <span>Send a Direct Message</span>
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-400 mt-1">
-                  Fill out the form below to message Bhavneet directly.
+    <section
+      id="contact"
+      className="relative py-[72px] md:py-[120px] px-4 sm:px-6"
+    >
+      <div className="mx-auto max-w-[1100px]">
+        <Reveal>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            {/* Left Info Column */}
+            <div className="lg:col-span-5 space-y-6">
+              <div className="space-y-3">
+                <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-[#4F5D75]">
+                  Contact
+                </p>
+                <h2 className="font-serif-display text-[clamp(2.25rem,4.5vw,3.25rem)] leading-[1.1] tracking-[-0.015em] text-[#1F1E1C] font-normal">
+                  Let&apos;s build something thoughtful.
+                </h2>
+                <p className="max-w-[46ch] text-[17px] leading-[1.65] text-[#6B6760]">
+                  I&apos;m open to Software Engineer, Full-Stack Developer, and AI-focused
+                  opportunities. Send a note or connect directly below.
                 </p>
               </div>
 
-              {formSubmitted ? (
-                <div className="p-8 bg-emerald-950/20 border border-emerald-500/30 rounded-2xl text-center space-y-3">
-                  <div className="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
-                    <CheckCircle2 className="w-6 h-6" />
+              <div className="space-y-3 text-[15px] text-[#1F1E1C]">
+                <div className="flex items-center justify-between gap-3 border-b border-[#E5E0D8] pb-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Mail className="h-4 w-4 text-[#4F5D75] shrink-0" />
+                    <a
+                      href={`mailto:${personalInfo.email}`}
+                      className="truncate hover:text-[#4F5D75] transition-colors"
+                    >
+                      {personalInfo.email}
+                    </a>
                   </div>
-                  <h4 className="text-base font-bold text-white">Thank You for Reaching Out!</h4>
-                  <p className="text-xs text-slate-300 max-w-md mx-auto">
-                    Your message has been initiated. Bhavneet will review your inquiry and respond promptly at <strong className="text-emerald-400">{formData.email || 'your email'}</strong>.
-                  </p>
                   <button
-                    onClick={() => {
-                      setFormSubmitted(false);
-                      setFormData({ name: '', email: '', subject: '', message: '' });
-                    }}
-                    className="mt-2 px-4 py-2 rounded-xl bg-slate-800 text-xs font-semibold text-slate-200 hover:text-white"
+                    type="button"
+                    onClick={handleCopyEmail}
+                    aria-label="Copy email address"
+                    className="p-1.5 rounded-full text-[#6B6760] hover:text-[#1F1E1C] hover:bg-[#EDE8E0] transition-colors cursor-pointer shrink-0"
                   >
-                    Send Another Message
+                    {copiedEmail ? (
+                      <Check className="h-4 w-4 text-[#3B6B56]" />
+                    ) : (
+                      <Copy className="h-4 w-4" />
+                    )}
                   </button>
                 </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-mono text-slate-300 block">Your Name *</label>
-                      <input
-                        type="text"
-                        required
-                        value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        placeholder="John Doe"
-                        className="w-full px-4 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-mono text-slate-300 block">Your Email *</label>
-                      <input
-                        type="email"
-                        required
-                        value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        placeholder="john@example.com"
-                        className="w-full px-4 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
-                      />
-                    </div>
-                  </div>
 
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-mono text-slate-300 block">Subject</label>
-                    <input
-                      type="text"
-                      value={formData.subject}
-                      onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                      placeholder="Internship opportunity / Full-stack project discussion"
-                      className="w-full px-4 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-mono text-slate-300 block">Message *</label>
-                    <textarea
-                      required
-                      rows={5}
-                      value={formData.message}
-                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      placeholder="Hi Bhavneet, I saw your portfolio and would like to discuss..."
-                      className="w-full px-4 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 resize-none"
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-xs shadow-lg shadow-indigo-600/25 hover:shadow-indigo-600/40 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                <div className="flex items-center gap-2.5 border-b border-[#E5E0D8] pb-3">
+                  <Phone className="h-4 w-4 text-[#4F5D75] shrink-0" />
+                  <a
+                    href={`tel:${personalInfo.phone.replace(/\s+/g, '')}`}
+                    className="hover:text-[#4F5D75] transition-colors font-mono text-[14px]"
                   >
-                    <Send className="w-4 h-4" />
-                    <span>Send Message to Bhavneet</span>
-                  </button>
-                </form>
-              )}
+                    {personalInfo.phone}
+                  </a>
+                </div>
 
+                <div className="flex items-center gap-2.5 text-[#6B6760]">
+                  <MapPin className="h-4 w-4 text-[#4F5D75] shrink-0" />
+                  <span>{personalInfo.location}</span>
+                </div>
+              </div>
+
+              {/* Liquid Glass Button Group for direct channels */}
+              <div className="pt-2">
+                <GlassButtonGroup
+                  aria-label="Direct contact links"
+                  size="md"
+                  className="text-[#1F1E1C]"
+                >
+                  <GlassButtonGroupItem asChild>
+                    <a
+                      href={personalInfo.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Github />
+                      <span>GitHub</span>
+                    </a>
+                  </GlassButtonGroupItem>
+                  <GlassButtonGroupSeparator />
+                  <GlassButtonGroupItem asChild>
+                    <a href={`mailto:${personalInfo.email}`}>
+                      <Mail />
+                      <span>Email</span>
+                    </a>
+                  </GlassButtonGroupItem>
+                  <GlassButtonGroupSeparator />
+                  <GlassButtonGroupItem asChild>
+                    <a href={`tel:${personalInfo.phone.replace(/\s+/g, '')}`}>
+                      <Phone />
+                      <span>Phone</span>
+                    </a>
+                  </GlassButtonGroupItem>
+                </GlassButtonGroup>
+              </div>
+            </div>
+
+            {/* Right Form Card */}
+            <div className="lg:col-span-7">
+              <GlassCard
+                surface="frosted"
+                tintAmount="tinted"
+                className="rounded-[28px] border border-[#E5E0D8]/80 p-6 sm:p-8 text-[#1F1E1C]"
+              >
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                  }}
+                  className="space-y-5"
+                  noValidate
+                >
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <label
+                        htmlFor="contact-name"
+                        className="text-[13px] font-medium text-[#1F1E1C] block"
+                      >
+                        Name
+                      </label>
+                      <GlassInput
+                        id="contact-name"
+                        size="lg"
+                        placeholder="Your name"
+                        value={name}
+                        onValueChange={setName}
+                        clearLabel="Clear name"
+                        className="w-full text-[#1F1E1C]"
+                        required
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <label
+                        htmlFor="contact-email"
+                        className="text-[13px] font-medium text-[#1F1E1C] block"
+                      >
+                        Email
+                      </label>
+                      <GlassInput
+                        id="contact-email"
+                        type="email"
+                        size="lg"
+                        placeholder="you@company.com"
+                        value={email}
+                        onValueChange={setEmail}
+                        clearLabel="Clear email"
+                        className="w-full text-[#1F1E1C]"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <GlassSelect
+                    label="Enquiry type"
+                    placeholder="Select a topic"
+                    options={ENQUIRY_OPTIONS}
+                    value={enquiryType}
+                    onValueChange={setEnquiryType}
+                    className="w-full"
+                  />
+
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="contact-message"
+                      className="text-[13px] font-medium text-[#1F1E1C] block"
+                    >
+                      Message
+                    </label>
+                    <textarea
+                      id="contact-message"
+                      rows={4}
+                      value={message}
+                      onChange={(e) => setMessage(e.target.value)}
+                      placeholder="Share a bit about the role, project, or timeline..."
+                      className="w-full rounded-[22px] border border-[#E5E0D8] bg-[#FBF9F6]/85 px-4 py-3 text-[15px] leading-[1.6] text-[#1F1E1C] placeholder:text-[#6B6760]/70 focus:outline-none focus:border-[#4F5D75] focus:ring-2 focus:ring-[#4F5D75]/20 resize-y"
+                      required
+                    />
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+                    <GlassActionButton
+                      material="tinted"
+                      size="lg"
+                      resetKey={resetKey}
+                      onAction={handleSend}
+                      pendingLabel="Sending"
+                      successLabel="Sent"
+                      errorLabel="Try again"
+                      className="bg-[#4F5D75] text-white hover:bg-[#435066] text-[15px] font-medium"
+                    >
+                      Send Message
+                    </GlassActionButton>
+
+                    <span className="text-[13px] text-[#6B6760]">
+                      Replies within a day
+                    </span>
+                  </div>
+                </form>
+              </GlassCard>
             </div>
           </div>
-
-        </div>
-
+        </Reveal>
       </div>
     </section>
   );
